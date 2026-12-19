@@ -151,10 +151,8 @@ var Application = {
       }
 
       video.type = "PlayList";
-      
-      VideoIdList = $.grep(getVideoList.results, function(element, index) {
-          return (typeof element.asset  !== 'undefined') ? (element.asset.asset_type === 'Video') : "";
-      });
+
+      VideoIdList = UdemyCurriculum.mapVideosToChapters(getVideoList.results);
 
       var i = 1;
       Errors = 0;
@@ -162,7 +160,7 @@ var Application = {
       await asyncForEach(VideoIdList, async (v, k) => {
         try {
           await waitFor(0);
-      
+
           var temp = {};
           temp.url = "https://samsungu.udemy.com/api-2.0/users/me/subscribed-courses/" + Application.CourseId + "/lectures/" + v.id;
           temp.type = "GET";
@@ -170,36 +168,57 @@ var Application = {
             "fields[lecture]": "asset,description,download_url,is_free,last_watched_second",
             "fields[asset]": "asset_type,length,stream_urls,captions,thumbnail_sprite,slides,slide_urls,download_urls,image_125_H"
           };
-      
-          var VideoDetails = Application.uGetApi(temp, { "Current": i });
-      
-          
-          // Validate video data
-          if (!VideoDetails || !VideoDetails.asset || !VideoDetails.asset.stream_urls || !VideoDetails.asset.stream_urls.Video || !VideoDetails.asset.stream_urls.Video[0]) {
-            console.warn(`Skipping video at index ${k} (ID: ${v.id}) - Invalid or missing video data.`);
-            console.log(VideoDetails)
-            
-            tobepush = {
-              "id": v.id,
-              "VideoUrl": "",
-              "VideoTitle": v.object_index + ". " + v.title + " <div class='btn-danger'>ERROR</div>",
-              "VideoThumbnail": (VideoDetails.asset.thumbnail_sprite ? VideoDetails.asset.thumbnail_sprite.img_url : ""),
-              "VideoQuality": "Auto"
-            }
 
-            Errors +=1;
-            //return; // Skip this iteration
-          }else{
-            tobepush = {
-              "id": v.id,
-              "VideoUrl": VideoDetails.asset.stream_urls.Video[0].file,
-              "VideoTitle": v.object_index + ". " + v.title,
-              "VideoThumbnail": (VideoDetails.asset.thumbnail_sprite ? VideoDetails.asset.thumbnail_sprite.img_url : ""),
-              "VideoQuality": VideoDetails.asset.stream_urls.Video[0].label
+          var VideoDetails = null;
+          var videoStream = null;
+          var maxAttempts = 3;
+          for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+              VideoDetails = Application.uGetApi(temp, { "Current": i });
+            } catch (apiError) {
+              console.warn(`Attempt ${attempt} failed for video ${v.object_index} (ID: ${v.id}):`, apiError);
+              VideoDetails = null;
+            }
+            videoStream = VideoDetails && VideoDetails.asset && VideoDetails.asset.stream_urls && VideoDetails.asset.stream_urls.Video && VideoDetails.asset.stream_urls.Video[0];
+            if (videoStream && videoStream.file) {
+              break;
+            }
+            if (attempt < maxAttempts) {
+              await waitFor(1000 * attempt);
             }
           }
+
+          var thumbnail = (VideoDetails && VideoDetails.asset && VideoDetails.asset.thumbnail_sprite) ? VideoDetails.asset.thumbnail_sprite.img_url : "";
+          var commonVideoData = {
+            "id": v.id,
+            "ChapterIndex": v.chapterIndex,
+            "ChapterTitle": v.chapterTitle,
+            "ChapterFolder": v.chapterFolder
+          };
+
+          // Validate video data
+          if (!videoStream || !videoStream.file) {
+            console.warn(`Skipping video at index ${k} (ID: ${v.id}) - Invalid or missing video data.`);
+            console.log(VideoDetails);
+
+            tobepush = Object.assign({}, commonVideoData, {
+              "VideoUrl": "",
+              "VideoTitle": v.object_index + ". " + v.title + " <div class='btn-danger'>ERROR</div>",
+              "VideoThumbnail": thumbnail,
+              "VideoQuality": "Auto"
+            });
+
+            Errors += 1;
+          } else {
+            tobepush = Object.assign({}, commonVideoData, {
+              "VideoUrl": videoStream.file,
+              "VideoTitle": v.object_index + ". " + v.title,
+              "VideoThumbnail": thumbnail,
+              "VideoQuality": videoStream.label
+            });
+          }
           video.base.push(tobepush);
-      
+
           i++;
         } catch (error) {
           console.error(`Error processing video at index ${k} (ID: ${v.id}):`, error);
@@ -376,14 +395,7 @@ var Application = {
         temp = {
           trid: data,
           fileurl: VideoDetails.VideoUrl,
-          foldername:
-            FolderName +
-            Application.replaceFileName(
-              CourseDetail.visible_instructors[0].display_name
-            ) +
-            "/" +
-            Application.replaceFileName(CourseDetail.title) +
-            "/",
+          foldername: Application.getVideoFolder(CourseDetail, VideoDetails),
           filename:
             Application.replaceFileName(VideoDetails.VideoTitle) + ".mp4",
         };
@@ -462,21 +474,23 @@ var Application = {
       currentPage -= 1;
 
       index++;
-      if (fileurl) {
-          console.log(foldername + filename);
-        chrome.downloads.download(
-          {
-            url: fileurl,
-            filename: foldername + filename,
-            saveAs: false,
-            conflictAction: "overwrite",
-          },
-          (id) => {
-            currentId = id;
-          }
-        );
-
+      if (!fileurl) {
+        // ERROR rows have no stream URL. Skip them instead of stalling the queue.
+        setTimeout(next, 0);
+        return;
       }
+      console.log(foldername + filename);
+      chrome.downloads.download(
+        {
+          url: fileurl,
+          filename: foldername + filename,
+          saveAs: false,
+          conflictAction: "overwrite",
+        },
+        (id) => {
+          currentId = id;
+        }
+      );
     }
 
     function onChanged({ id, state }) {
@@ -830,14 +844,7 @@ var Application = {
                     var temp = {
                       trid: data,
                       fileurl: VideoDetails.VideoUrl,
-                      foldername:
-                        FolderName +
-                        Application.replaceFileName(
-                          CourseDetail.visible_instructors[0].display_name
-                        ) +
-                        "/" +
-                        Application.replaceFileName(CourseDetail.title) +
-                        "/",
+                      foldername: Application.getVideoFolder(CourseDetail, VideoDetails),
                       filename:
                         Application.replaceFileName(VideoDetails.VideoTitle) +
                         ".mp4",
@@ -922,6 +929,24 @@ var Application = {
       filename = Application.replaceAll(filename, value, "");
     });
     return filename;
+  },
+  getVideoFolder: function (CourseDetail, VideoDetails) {
+    var instructorName =
+      CourseDetail.visible_instructors &&
+      CourseDetail.visible_instructors[0] &&
+      CourseDetail.visible_instructors[0].display_name
+        ? CourseDetail.visible_instructors[0].display_name
+        : "Unknown Instructor";
+    var folder =
+      FolderName +
+      Application.replaceFileName(instructorName) +
+      "/" +
+      Application.replaceFileName(CourseDetail.title) +
+      "/";
+    if (VideoDetails && VideoDetails.ChapterFolder) {
+      folder += VideoDetails.ChapterFolder + "/";
+    }
+    return folder;
   },
 };
 
