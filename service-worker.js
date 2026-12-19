@@ -1,4 +1,4 @@
-﻿/* Central download queue manager + popup window opener. */
+/* Central download queue manager + popup window opener. */
 importScripts("curriculum.js", "settings.js", "api.js");
 
 const QUEUE_KEY = "queue";
