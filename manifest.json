@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Samsung Udemy Downloader",
-  "description": "Chapter-wise downloader for SamsungU Udemy Business courses with a persistent queue.",
-  "version": "2.2.0",
+  "description": "Downloader for SamsungU Udemy Business courses with a persistent queue.",
+  "version": "2.2.1",
   "minimum_chrome_version": "109",
 
   "action": {
