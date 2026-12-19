@@ -1,4 +1,4 @@
-# Udemy Downloader (SamsungU Udemy Business)
+﻿# Samsung Udemy Downloader (SamsungU Udemy Business)
 
 A Chrome/Edge extension that downloads videos from **SamsungU Udemy Business** courses into clean, chapter-wise folders, with a persistent download queue, quality selection, custom folder support and attached resources/subtitles.
 
@@ -29,28 +29,28 @@ Default (browser Downloads folder):
 
 ```text
 Downloads\
-└── Udemy Download\
-    └── INSTRUCTOR NAME\
-        └── COURSE NAME\
-            └── Section N - CHAPTER NAME\
-                ├── VIDEO TITLE.mp4
-                ├── VIDEO TITLE.en_US.vtt        (if subtitles enabled)
-                └── _resources\
-                    └── resource-file.pdf        (if resources enabled)
+â””â”€â”€ Udemy Download\
+    â””â”€â”€ INSTRUCTOR NAME\
+        â””â”€â”€ COURSE NAME\
+            â””â”€â”€ Section N - CHAPTER NAME\
+                â”œâ”€â”€ VIDEO TITLE.mp4
+                â”œâ”€â”€ VIDEO TITLE.en_US.vtt        (if subtitles enabled)
+                â””â”€â”€ _resources\
+                    â””â”€â”€ resource-file.pdf        (if resources enabled)
 ```
 
 Example:
 
 ```text
 Downloads\Udemy Download\
-└── Stephane Maarek\
-    └── Ultimate AWS Certified Solutions Architect Associate 2027\
-        ├── Section 1 - Introduction - AWS Certified Solutions Architect Associate\
-        │   └── 1 Course Introduction - AWS Certified Solutions Architect Associate.mp4
-        ├── Section 8 - High Availability and Scalability - ELB & ASG\
-        │   └── 70 High Availability and Scalability.mp4
-        └── Section 15 - CloudFront & AWS Global Accelerator\
-            └── 169 CloudFront - ALBEC2 as an Origin.mp4
+â””â”€â”€ Stephane Maarek\
+    â””â”€â”€ Ultimate AWS Certified Solutions Architect Associate 2027\
+        â”œâ”€â”€ Section 1 - Introduction - AWS Certified Solutions Architect Associate\
+        â”‚   â””â”€â”€ 1 Course Introduction - AWS Certified Solutions Architect Associate.mp4
+        â”œâ”€â”€ Section 8 - High Availability and Scalability - ELB & ASG\
+        â”‚   â””â”€â”€ 70 High Availability and Scalability.mp4
+        â””â”€â”€ Section 15 - CloudFront & AWS Global Accelerator\
+            â””â”€â”€ 169 CloudFront - ALBEC2 as an Origin.mp4
 ```
 
 If you choose a custom folder in Settings, the same `INSTRUCTOR\COURSE\Section...` structure is created inside your chosen folder.
@@ -78,14 +78,14 @@ Notes:
 
 4. Click **Load unpacked** and select the project folder (the folder containing `manifest.json`).
 
-5. Pin the **Udemy Downloader** icon to your toolbar if needed.
+5. Pin the **Samsung Udemy Downloader** icon to your toolbar if needed.
 
 ---
 
 ## Usage
 
 1. Sign in to your Udemy Business site (default: <https://samsungu.udemy.com>) in the same browser.
-2. Click the **Udemy Downloader** icon to open the extension window.
+2. Click the **Samsung Udemy Downloader** icon to open the extension window.
 3. On the **Courses** tab click **My Courses** / **Refresh** if needed.
 4. Find your course and click **Get Video List**. Wait while the extension analyzes all lectures.
 5. Videos are shown grouped by chapter:
@@ -136,7 +136,7 @@ Settings save automatically.
 ## Updating from v1.x
 
 1. Pull the latest code or download the latest files.
-2. Go to your extensions page and click **Reload** on Udemy Downloader.
+2. Go to your extensions page and click **Reload** on Samsung Udemy Downloader.
 3. Open the extension, check **Settings**, then click **Re-Analyze Videos** the next time you open a course.
 
 Already-downloaded old files are not moved automatically. New downloads use the new chapter-wise structure.
@@ -151,7 +151,7 @@ Already-downloaded old files are not moved automatically. New downloads use the 
 | Courses or videos are missing | Click **Refresh** on Courses, or **Re-Analyze Videos** inside a course. |
 | A video row shows **ERROR** | The lecture details could not be loaded. Click **Re-Analyze Videos** to retry. |
 | Queue item failed | Use **Retry Failed** in the Downloads tab. Check the login session if all items fail. |
-| Directory permission denied | Choose the folder again in **Settings → Choose Folder...**. |
+| Directory permission denied | Choose the folder again in **Settings â†’ Choose Folder...**. |
 | Download is stuck at 0% | Check your internet connection, disk space, or pause/resume the queue. |
 | Old extension UI still appears | Reload the extension from `chrome://extensions` (or `edge://extensions`). |
 
@@ -193,7 +193,7 @@ node --test tests/curriculum.test.js
 
 ## Developer
 
-**Subrata Kumar Bhowmik** — Software Test Lead & Developer
+**Subrata Kumar Bhowmik** â€” Software Test Lead & Developer
 
 - Email: [sdotbhowmik@gmail.com](mailto:sdotbhowmik@gmail.com)
 - Website: [subrata.tech](https://subrata.tech/)

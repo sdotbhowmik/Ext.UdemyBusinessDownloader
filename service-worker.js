@@ -1,4 +1,4 @@
-/* Central download queue manager + popup window opener. */
+﻿/* Central download queue manager + popup window opener. */
 importScripts("curriculum.js", "settings.js", "api.js");
 
 const QUEUE_KEY = "queue";
@@ -67,8 +67,8 @@ function notifyComplete(queue) {
   if (summary.skipped) message += ", " + summary.skipped + " skipped";
   chrome.notifications.create("udemy-downloader-complete", {
     type: "basic",
-    iconUrl: "logo.png",
-    title: "Udemy Downloader",
+    iconUrl: "icon128.png",
+    title: "Samsung Udemy Downloader",
     message: message,
     priority: 1,
   }, () => void chrome.runtime.lastError);
