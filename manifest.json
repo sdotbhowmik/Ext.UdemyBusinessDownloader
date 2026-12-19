@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Udemy Downloader",
-  "description": "Udemy downloader extension.",
-  "version": "1.1.0",
+  "description": "Download SamsungU Udemy courses chapter-wise with a persistent queue.",
+  "version": "2.0.0",
   "minimum_chrome_version": "109",
 
   "action": {
@@ -14,7 +14,7 @@
   },
 
   "background": {
-    "service_worker": "createWindow.js"
+    "service_worker": "service-worker.js"
   },
 
   "icons": {
@@ -26,10 +26,14 @@
   "permissions": [
     "downloads",
     "cookies",
-    "windows"
+    "windows",
+    "storage",
+    "notifications",
+    "offscreen"
   ],
 
   "host_permissions": [
-    "*://*.samsungu.udemy.com/*"
+    "*://*.udemy.com/*",
+    "*://*.udemycdn.com/*"
   ]
 }

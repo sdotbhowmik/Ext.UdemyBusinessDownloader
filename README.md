@@ -1,32 +1,31 @@
 # Udemy Downloader (SamsungU Udemy Business)
 
-A Chrome/Edge extension that helps you download videos from **samsungu.udemy.com** courses into clean, chapter-wise folders.
+A Chrome/Edge extension that downloads videos from **SamsungU Udemy Business** courses into clean, chapter-wise folders, with a persistent download queue, quality selection, custom folder support and attached resources/subtitles.
 
 > Use this extension only for content you are authorized to download. You are responsible for following Udemy's terms and your organization's policies.
 
 ---
 
-## What's new in v1.1.0
-
-- **Chapter-wise downloads:** videos are saved inside section folders instead of one big flat folder.
-- **Automatic retry:** lecture details are retried up to 3 times so temporary API errors do not silently skip videos.
-- **Safer queue:** `ERROR` rows are skipped instead of blocking the rest of the download queue.
-
----
-
 ## Features
 
-- Lists your enrolled Udemy Business courses.
-- Shows course videos with titles, thumbnails and quality info.
-- Download a single video or select multiple videos to download sequentially.
-- Saves each video under its chapter/section folder.
-- Respects the `Downloads\Udemy Download\...` folder structure.
+- **Chapter-wise downloads:** videos are grouped and saved inside section folders.
+- **Custom directory selection:** save directly into a folder you choose using the browser's File System Access API.
+- **Persistent download queue:** managed by the extension background worker, so downloads continue when the popup window is closed.
+- **Pause / Resume / Cancel / Retry Failed:** full queue controls with per-item progress and error details.
+- **Concurrent downloads:** choose 1, 2 or 3 simultaneous downloads.
+- **Quality selector:** Auto (best MP4), 1080p, 720p or 360p with automatic fallback.
+- **Chapter UI:** collapsible-by-order section groups, section checkboxes, select entire section, search/filter.
+- **Download history:** downloaded badges + **Download Missing Only** button.
+- **Resources and subtitles:** optionally download attached PDFs/resources and `.vtt` subtitles.
+- **Multi-subdomain support:** change the Udemy Business domain in Settings (default `samsungu.udemy.com`).
+- **Automatic retries:** lecture detail requests retry on temporary API errors.
+- **Completion notification:** optional browser notification when the queue finishes.
 
 ---
 
 ## Download folder structure
 
-Videos are saved as:
+Default (browser Downloads folder):
 
 ```text
 Downloads\
@@ -34,7 +33,10 @@ Downloads\
     └── INSTRUCTOR NAME\
         └── COURSE NAME\
             └── Section N - CHAPTER NAME\
-                └── VIDEO TITLE.mp4
+                ├── VIDEO TITLE.mp4
+                ├── VIDEO TITLE.en_US.vtt        (if subtitles enabled)
+                └── _resources\
+                    └── resource-file.pdf        (if resources enabled)
 ```
 
 Example:
@@ -45,17 +47,18 @@ Downloads\Udemy Download\
     └── Ultimate AWS Certified Solutions Architect Associate 2027\
         ├── Section 1 - Introduction - AWS Certified Solutions Architect Associate\
         │   └── 1 Course Introduction - AWS Certified Solutions Architect Associate.mp4
-        ├── Section 3 - Getting started with AWS\
-        │   └── 8 AWS Cloud Overview - Regions & AZ.mp4
-        └── Section 8 - High Availability and Scalability - ELB & ASG\
-            └── 70 High Availability and Scalability.mp4
+        ├── Section 8 - High Availability and Scalability - ELB & ASG\
+        │   └── 70 High Availability and Scalability.mp4
+        └── Section 15 - CloudFront & AWS Global Accelerator\
+            └── 169 CloudFront - ALBEC2 as an Origin.mp4
 ```
 
-Notes:
+If you choose a custom folder in Settings, the same `INSTRUCTOR\COURSE\Section...` structure is created inside your chosen folder.
 
-- If a course has no chapters, videos are saved directly in the course folder.
-- Windows-invalid characters in chapter names are cleaned automatically (for example `:` becomes ` - `).
-- Downloads go to your browser's default Downloads folder.
+Notes:
+- If a course has no chapters, videos are saved directly inside the course folder.
+- Windows-invalid characters in chapter names are cleaned automatically (`:` becomes ` - `, `/` becomes space).
+- Folder name options (instructor/course inclusion, zero-padded section numbers) can be changed in Settings.
 
 ---
 
@@ -81,31 +84,62 @@ Notes:
 
 ## Usage
 
-1. Sign in to <https://samsungu.udemy.com> in the same browser.
-2. Click the **Udemy Downloader** extension icon to open its window.
-3. Click **My Courses** and wait for your course list to load.
-4. Find your course and click **Get Video List**.
-5. Wait while the extension analyzes the course videos.
-6. Download videos in either of these ways:
-   - Click **Download** on a single video row.
-   - Tick the videos you want, or click **Select All**, then click **Download Selected Videos**.
+1. Sign in to your Udemy Business site (default: <https://samsungu.udemy.com>) in the same browser.
+2. Click the **Udemy Downloader** icon to open the extension window.
+3. On the **Courses** tab click **My Courses** / **Refresh** if needed.
+4. Find your course and click **Get Video List**. Wait while the extension analyzes all lectures.
+5. Videos are shown grouped by chapter:
+   - Click **Download** on a single video.
+   - Tick videos and click **Download Selected**.
+   - Use **Download Section** to queue a full chapter.
+   - Use **Download Missing Only** to skip videos already in your download history.
+   - Use the search box to filter by video or section title.
+6. Open the **Downloads** tab to monitor progress, pause/resume, cancel or retry failed items.
 
 ### Important
 
-- Keep the downloader popup window open while a batch download is running.
-- Chrome may ask where to save each file. For automatic downloads, turn off **"Ask where to save each file before downloading"** in your browser settings.
-- Use **Re-Analyze Videos** if the video list looks outdated.
-- Use **Re-Analyze course list** if a newly enrolled course is missing.
+- Analysis runs in the extension window (keep it open while analyzing a course).
+- Queue downloads continue in the background even after closing the window.
+- **Re-Analyze Videos** refreshes the lecture list (use it after changing course content or fixing errors).
+- For browser-folder mode, turn off **"Ask where to save each file before downloading"** if you want completely automatic saving.
 
 ---
 
-## Updating from an older version
+## Settings
+
+Open the **Settings** tab inside the extension:
+
+| Setting | Description |
+|---|---|
+| Udemy Business domain | Your Udemy Business subdomain (default `samsungu.udemy.com`). |
+| Download location | Browser Downloads folder or a custom folder chosen with **Choose Folder...**. |
+| Folder name inside Downloads | Root folder name for browser-folder mode (default `Udemy Download`). |
+| Include instructor/course folder | Toggle those levels in the saved path. |
+| Pad section numbers | Save as `Section 01` instead of `Section 1`. |
+| Video quality | Auto (best MP4), 1080p, 720p or 360p. |
+| Concurrent downloads | 1, 2 or 3 downloads at a time. |
+| Download attached resources | Saves downloadable PDFs/files under `_resources`. |
+| Download subtitles | Saves `.vtt` subtitles for the selected language. |
+| Subtitle language | Locale code such as `en_US`, `en_GB`, `hi_IN`, etc. |
+| Notification on finish | Shows a browser notification when the queue completes. |
+
+Settings save automatically.
+
+### Custom folder mode notes
+
+- Chrome/Edge may ask you to re-approve the selected folder after a browser restart.
+- If a download fails with a folder-permission error, select the folder again in Settings.
+- Directory writing uses an offscreen document, so queue downloads can continue after closing the popup.
+
+---
+
+## Updating from v1.x
 
 1. Pull the latest code or download the latest files.
 2. Go to your extensions page and click **Reload** on Udemy Downloader.
-3. Open the downloader and click **Re-Analyze Videos** so the video list is rebuilt with chapter information.
+3. Open the extension, check **Settings**, then click **Re-Analyze Videos** the next time you open a course.
 
-Already-downloaded old files are not moved automatically. New downloads will use the chapter-wise folder structure.
+Already-downloaded old files are not moved automatically. New downloads use the new chapter-wise structure.
 
 ---
 
@@ -113,11 +147,13 @@ Already-downloaded old files are not moved automatically. New downloads will use
 
 | Problem | What to try |
 |---|---|
-| Extension says "Please log in on Udemy..." | Log in at `https://samsungu.udemy.com`, then restart/reload the extension. |
-| Courses or videos are missing | Click **Re-Analyze course list** or **Re-Analyze Videos**. |
-| A row shows **ERROR** | The video details could not be fetched. Wait a bit and click **Re-Analyze Videos** to try again. |
-| Download did not start or stopped | Make sure the popup window stays open, check your internet connection and disk space, then retry. |
-| Files are still in the flat course folder | Reload the extension, click **Re-Analyze Videos**, and download again. |
+| "Please log in to Udemy Business" | Log in at your Udemy Business site, then click **I'm Logged In, Retry** or reopen the extension. |
+| Courses or videos are missing | Click **Refresh** on Courses, or **Re-Analyze Videos** inside a course. |
+| A video row shows **ERROR** | The lecture details could not be loaded. Click **Re-Analyze Videos** to retry. |
+| Queue item failed | Use **Retry Failed** in the Downloads tab. Check the login session if all items fail. |
+| Directory permission denied | Choose the folder again in **Settings → Choose Folder...**. |
+| Download is stuck at 0% | Check your internet connection, disk space, or pause/resume the queue. |
+| Old extension UI still appears | Reload the extension from `chrome://extensions` (or `edge://extensions`). |
 
 ---
 
@@ -125,11 +161,15 @@ Already-downloaded old files are not moved automatically. New downloads will use
 
 ```text
 manifest.json          Chrome Manifest V3 configuration
-createWindow.js        Opens the popup window from the extension icon
-popup.html             Extension UI
-background.js          Course/video fetching and download queue logic
-curriculum.js          Maps videos to chapter folders and sanitizes names
-tests/                 Unit tests for curriculum mapping
+service-worker.js      Popup window + persistent download queue manager
+offscreen.html/js      Writes downloaded streams into a user-selected directory
+popup.html/js          Extension UI (courses, chapter list, queue, settings)
+curriculum.js          Maps videos to chapters, builds queue paths, stream/caption helpers
+api.js                 Udemy API client with cookies, async fetch, retries and backoff
+settings.js            Settings defaults, normalization and storage helpers
+fs-store.js            IndexedDB storage for the selected directory handle
+css/popup.css          Extension UI styles
+tests/                 Unit tests for curriculum, paths, quality and settings logic
 ```
 
 ---
@@ -139,10 +179,29 @@ tests/                 Unit tests for curriculum mapping
 Run syntax checks and unit tests with Node.js:
 
 ```bash
-node --check background.js
+node --check service-worker.js
+node --check popup.js
 node --check curriculum.js
+node --check settings.js
+node --check api.js
+node --check fs-store.js
+node --check offscreen.js
 node --test tests/curriculum.test.js
 ```
+
+---
+
+## Developer
+
+**Subrata Kumar Bhowmik** — Software Test Lead & Developer
+
+- Email: [sdotbhowmik@gmail.com](mailto:sdotbhowmik@gmail.com)
+- Website: [sdotbhowmik.github.io](https://sdotbhowmik.github.io/)
+- GitHub: [github.com/sdotbhowmik](https://github.com/sdotbhowmik)
+- Repository: [Ext.UdemyBusinessDownloader](https://github.com/sdotbhowmik/Ext.UdemyBusinessDownloader)
+- Report a bug: [Open an issue](https://github.com/sdotbhowmik/Ext.UdemyBusinessDownloader/issues)
+
+You can also see these details inside the extension in the **About** tab.
 
 ---
 

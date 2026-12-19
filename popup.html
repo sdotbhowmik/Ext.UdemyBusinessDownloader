@@ -1,104 +1,338 @@
 <!doctype html>
 <html>
-   <head>
-      <title>Udemy Downloader</title>
-      <meta charset="utf-8">
-      
-      <script type="text/javascript" src="Plugins/jquery-3.5.1.min.js"></script> 
-      <script type="text/javascript" src="curriculum.js"></script>
-      <link rel="stylesheet" type="text/css" href="Plugins/datatables.min.css"/>
-      <script type="text/javascript" src="Plugins/datatables.min.js"></script>
-      <link rel="stylesheet" href="Plugins/Bootstrap-4-4.1.1/glyphicon.css">
-      <link rel="stylesheet" href="css/custom.css">
-      <script src="background.js"></script> 
-      
-    </head>
-    <body>
-      <div class="container-fluid">
-        <div class="row">
-          <div class="col-md-3 p-0 m-0 text-white">
-            <div id="left-side">
-              <div id="left-brand">
-                <img src="/logo.png" class="brand-logo" style="width:50%; margin-bottom:25px;">
-                <span>Udemy Downloader</span>
-              </div>
-              <ul class="nav left-side-menu">
-                <li class="active">
-                  <a data-toggle="pill" href="#home"> <span class="glyphicon glyphicon-home"></span>
-                    &nbsp;Home</a>
-                </li>
-
-                <li>
-                  <a data-toggle="pill" href="#down"><span class="glyphicon glyphicon-search"></span>
-                    &nbsp;F.A.Q.
-                  </a>
-                </li>
-                <li class="donate" style="margin-top:25px;">
-                  <a  href="https://www.patreon.com/ohmcodes" target="_blank"> <span class="glyphicon glyphicon-gift" style="font-size:16px;"></span>
-                    Give Thanks.</a>
-                </li>
-                
-                
-
-              </ul>
-			  <div class="fixed-bottom version text-left pl-4" style="font-size:12px"></div>
-            </div>
-            </div>
-        <div class="col-md-9 p-0 m-0">
-          <div class="tab-content">
-            <div id="home" class="tab-pane fade in show active">
-              <div class="col-md-12 p-0 m-0">
-                <div class="sonar-wrapper">
-                  <div class="sonar-emitter">
-                    <div class="sonar-wave">
-                        
-                    </div>
-                  </div>
-                </div>
-                <div class="btn-container">
-                  <div class="btn-text">
-                    <button id="analyze" class="btn btn-info btn-xl">My Courses</button>
-                  </div>
-                </div>
-                <div class="text-center mt-3" id="counter">
-                  <i id="current-text"></i>
-                  <i id="total-text"></i>
-                </div>    
-              </div>
-              <div id="example" class="">
-              
-              </div>
-            </div>
-            <div id="social" class="tab-pane p-4">
-              <h1>Social Media</h1>
-              <p>
-                <b>Facebook : </b> facebook<br>
-                <b>Instagram : </b> instagram
-              </p>
-            </div>
-            <div id="down" class="tab-pane p-4">
-              <h1>F.A.Q.</h1>
-              <br>
-              <h4>• Download all</h4>
-              <p> Change settings </br>
-              <b>Chrome: </b> chrome://settings/downloads
-              </br>
-              <b>Brave browser :</b> Settings > Downloads > Turn off (Ask  where to save each file before downloading)
-              </p>
-              <h4>• Download Folder </h4>
-              <p style="font-size:14px;">
-                <b>"Downloads\Udemy Download\INSTRUCTORNAME\COURSENAME\Section N - CHAPTERNAME\VIDEONAME.mp4"</b></br>
-              </p>
-              <h4>• Bug and Error</h4>
-              <p>
-                you can report on github issues - <a href="#" target="_blank"><b>visit</b></a>
-              </p>
-            </div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Udemy Downloader</title>
+    <link rel="stylesheet" href="css/popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="logo.png" alt="Udemy Downloader" />
+          <div>
+            <strong>Udemy Downloader</strong>
+            <span id="version" class="muted small"></span>
           </div>
         </div>
-        
-      </div>
-      </div>
 
-    </body>
+        <nav class="nav">
+          <button class="nav-btn active" data-tab="courses">Courses</button>
+          <button class="nav-btn" data-tab="queue">
+            Downloads <span id="queue-badge" class="badge hidden">0</span>
+          </button>
+          <button class="nav-btn" data-tab="settings">Settings</button>
+          <button class="nav-btn" data-tab="faq">FAQ</button>
+          <button class="nav-btn" data-tab="about">About</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <p class="muted small">Chapter-wise downloader for SamsungU Udemy Business.</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section id="tab-courses" class="tab active">
+          <div id="login-view" class="empty-state hidden">
+            <h1>Please log in to Udemy Business</h1>
+            <p id="login-message" class="muted">
+              Log in on your SamsungU Udemy Business site in this browser, then try again.
+            </p>
+            <div class="row gap">
+              <button id="login-btn" class="btn primary">Open Udemy Business Login</button>
+              <button id="login-retry-btn" class="btn secondary">I'm Logged In, Retry</button>
+            </div>
+          </div>
+
+          <div id="courses-view">
+            <header class="view-header">
+              <div>
+                <h1>My Courses</h1>
+                <p id="courses-subtitle" class="muted"></p>
+              </div>
+              <div class="row gap">
+                <button id="refresh-courses-btn" class="btn secondary">Refresh</button>
+              </div>
+            </header>
+            <div id="courses-status" class="status-box hidden"></div>
+            <div id="courses-list" class="course-grid"></div>
+          </div>
+
+          <div id="videos-view" class="hidden">
+            <header class="view-header">
+              <div class="title-row">
+                <button id="back-to-courses-btn" class="btn ghost">← Back</button>
+                <div>
+                  <h1 id="videos-title"></h1>
+                  <p id="videos-subtitle" class="muted"></p>
+                </div>
+              </div>
+            </header>
+
+            <div class="toolbar card">
+              <input id="video-search" type="search" placeholder="Search videos or sections..." />
+              <label class="inline-check">
+                <input type="checkbox" id="select-all-videos" />
+                Select all
+              </label>
+              <span id="selected-count" class="muted">0 selected</span>
+              <div class="toolbar-actions">
+                <button id="download-selected-btn" class="btn primary" disabled>Download Selected</button>
+                <button id="download-missing-btn" class="btn secondary">Download Missing Only</button>
+                <button id="reanalyze-videos-btn" class="btn ghost">Re-Analyze Videos</button>
+              </div>
+            </div>
+
+            <div id="videos-status" class="status-box hidden"></div>
+            <div id="sections-list" class="sections-list"></div>
+          </div>
+        </section>
+
+        <section id="tab-queue" class="tab">
+          <header class="view-header">
+            <div>
+              <h1>Downloads</h1>
+              <p class="muted">
+                Downloads continue in the background even if you close this window.
+              </p>
+            </div>
+          </header>
+
+          <div class="card queue-summary">
+            <div class="queue-stats">
+              <strong id="queue-state-label">Idle</strong>
+              <span id="queue-counts" class="muted"></span>
+            </div>
+            <div class="progress-track">
+              <div id="queue-progress-bar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="queue-actions">
+              <button id="queue-pause-btn" class="btn secondary">Pause</button>
+              <button id="queue-resume-btn" class="btn primary">Resume</button>
+              <button id="queue-cancel-btn" class="btn danger">Cancel</button>
+              <button id="queue-retry-btn" class="btn secondary">Retry Failed</button>
+              <button id="queue-clear-btn" class="btn ghost">Clear Finished</button>
+              <button id="open-downloads-folder-btn" class="btn ghost">Open Downloads Folder</button>
+            </div>
+          </div>
+
+          <div id="queue-list" class="queue-list"></div>
+        </section>
+
+        <section id="tab-settings" class="tab">
+          <header class="view-header">
+            <div>
+              <h1>Settings</h1>
+              <p class="muted">Changes are saved automatically.</p>
+            </div>
+          </header>
+
+          <div class="settings-grid">
+            <div class="card">
+              <h2>Download location</h2>
+
+              <label class="field">
+                <span>Udemy Business domain</span>
+                <input id="setting-domain" type="text" placeholder="samsungu.udemy.com" />
+              </label>
+
+              <div class="radio-group">
+                <label>
+                  <input type="radio" name="download-mode" value="browser" />
+                  Browser Downloads folder
+                </label>
+                <label>
+                  <input type="radio" name="download-mode" value="directory" />
+                  Selected folder (File System Access)
+                </label>
+              </div>
+
+              <div id="browser-folder-settings">
+                <label class="field">
+                  <span>Folder name inside Downloads</span>
+                  <input id="setting-root" type="text" placeholder="Udemy Download" />
+                </label>
+              </div>
+
+              <div id="directory-folder-settings" class="hidden">
+                <div class="row gap">
+                  <button id="pick-directory-btn" class="btn primary">Choose Folder...</button>
+                  <button id="clear-directory-btn" class="btn ghost">Clear</button>
+                </div>
+                <p id="directory-name" class="muted">No folder selected</p>
+                <p class="muted small">
+                  Chrome will ask for folder permission again after a browser restart.
+                </p>
+              </div>
+
+              <div class="checks">
+                <label><input type="checkbox" id="setting-include-instructor" /> Include instructor folder</label>
+                <label><input type="checkbox" id="setting-include-course" /> Include course folder</label>
+                <label><input type="checkbox" id="setting-zero-pad" /> Pad section numbers (Section 01)</label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Downloads</h2>
+
+              <label class="field">
+                <span>Video quality</span>
+                <select id="setting-quality">
+                  <option value="auto">Auto (best MP4 available)</option>
+                  <option value="1080">1080p</option>
+                  <option value="720">720p</option>
+                  <option value="360">360p</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Concurrent downloads</span>
+                <select id="setting-concurrency">
+                  <option value="1">1 (slowest, safest)</option>
+                  <option value="2">2</option>
+                  <option value="3">3 (fastest)</option>
+                </select>
+              </label>
+
+              <div class="checks">
+                <label><input type="checkbox" id="setting-include-resources" /> Download attached resources (PDF etc.)</label>
+                <label><input type="checkbox" id="setting-include-subtitles" /> Download subtitles (.vtt)</label>
+              </div>
+
+              <label class="field">
+                <span>Subtitle language</span>
+                <select id="setting-subtitle-language">
+                  <option value="en_US">English (en_US)</option>
+                  <option value="en_GB">English (en_GB)</option>
+                  <option value="es_ES">Spanish (es_ES)</option>
+                  <option value="fr_FR">French (fr_FR)</option>
+                  <option value="de_DE">German (de_DE)</option>
+                  <option value="hi_IN">Hindi (hi_IN)</option>
+                  <option value="ar_SA">Arabic (ar_SA)</option>
+                </select>
+              </label>
+
+              <div class="checks">
+                <label><input type="checkbox" id="setting-notify" /> Show notification when queue finishes</label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-faq" class="tab">
+          <header class="view-header">
+            <div>
+              <h1>Help &amp; FAQ</h1>
+            </div>
+          </header>
+
+          <div class="card faq">
+            <h2>How do downloads work?</h2>
+            <p>
+              After analyzing a course, videos are grouped by chapter. Downloading saves each file into
+              a section folder such as <code>Section 8 - High Availability and Scalability - ELB &amp; ASG</code>.
+            </p>
+
+            <h2>Where are files saved?</h2>
+            <p>
+              In browser mode: <code>Downloads\Udemy Download\INSTRUCTOR\COURSE\Section N - CHAPTER\VIDEO.mp4</code>.
+              In directory mode: inside the folder you choose in Settings.
+            </p>
+
+            <h2>Why is the downloader still working after I close the window?</h2>
+            <p>
+              The queue is managed by the extension background worker, so active downloads keep going.
+              Open the extension again to check progress or pause/cancel.
+            </p>
+
+            <h2>A video shows ERROR or failed?</h2>
+            <p>
+              Click <strong>Re-Analyze Videos</strong> and try again, or check your login session.
+              Use <strong>Retry Failed</strong> in Downloads tab to retry failed queue items.
+            </p>
+
+            <h2>Why does Chrome ask for folder permission again?</h2>
+            <p>
+              For security, Chrome may require you to re-approve the selected directory after a browser restart.
+              If a download says permission is denied, choose the folder again in Settings.
+            </p>
+
+            <h2>Keep the popup open while analyzing</h2>
+            <p>
+              Analysis of the course video list runs in this window. Background queue downloads continue
+              even if it is closed.
+            </p>
+          </div>
+        </section>
+
+        <section id="tab-about" class="tab">
+          <header class="view-header">
+            <div>
+              <h1>About</h1>
+              <p class="muted">Udemy Downloader <span id="about-version"></span></p>
+            </div>
+          </header>
+
+          <div class="about-grid">
+            <div class="card about-developer">
+              <div class="avatar" aria-hidden="true">SB</div>
+              <div>
+                <h2>Subrata Kumar Bhowmik</h2>
+                <p class="muted">Developer · Software Test Lead</p>
+                <p class="about-bio">
+                  ISTQB-certified Software Test Lead with experience in backend API, database and UI testing.
+                  Building practical browser extensions and automation tools.
+                </p>
+                <p class="muted small">Location: Bangladesh</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Contact &amp; Links</h2>
+              <ul class="contact-list">
+                <li>
+                  <span class="contact-label">Email</span>
+                  <a href="mailto:sdotbhowmik@gmail.com">sdotbhowmik@gmail.com</a>
+                </li>
+                <li>
+                  <span class="contact-label">Website</span>
+                  <a class="external-link" data-external="https://sdotbhowmik.github.io/" href="https://sdotbhowmik.github.io/">sdotbhowmik.github.io</a>
+                </li>
+                <li>
+                  <span class="contact-label">GitHub</span>
+                  <a class="external-link" data-external="https://github.com/sdotbhowmik" href="https://github.com/sdotbhowmik">github.com/sdotbhowmik</a>
+                </li>
+                <li>
+                  <span class="contact-label">Repository</span>
+                  <a class="external-link" data-external="https://github.com/sdotbhowmik/Ext.UdemyBusinessDownloader" href="https://github.com/sdotbhowmik/Ext.UdemyBusinessDownloader">Ext.UdemyBusinessDownloader</a>
+                </li>
+                <li>
+                  <span class="contact-label">Report a bug</span>
+                  <a class="external-link" data-external="https://github.com/sdotbhowmik/Ext.UdemyBusinessDownloader/issues" href="https://github.com/sdotbhowmik/Ext.UdemyBusinessDownloader/issues">Open an issue</a>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card about-info">
+              <h2>Extension Info</h2>
+              <ul class="contact-list">
+                <li><span class="contact-label">Version</span><span id="about-version-2">2.0.0</span></li>
+                <li><span class="contact-label">License</span><span>MIT</span></li>
+                <li><span class="contact-label">Purpose</span><span>Chapter-wise Udemy Business course downloader</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script src="curriculum.js"></script>
+    <script src="settings.js"></script>
+    <script src="api.js"></script>
+    <script src="fs-store.js"></script>
+    <script src="popup.js"></script>
+  </body>
 </html>

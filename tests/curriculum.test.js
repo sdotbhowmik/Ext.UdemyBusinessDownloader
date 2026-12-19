@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const curriculum = require("../curriculum.js");
+const settingsModule = require("../settings.js");
 
 test("sanitizes chapter folder names for Windows", () => {
   assert.equal(
@@ -19,6 +20,7 @@ test("sanitizes chapter folder names for Windows", () => {
     "Section 26 - Security - KMS SSM test"
   );
   assert.equal(curriculum.getChapterFolderName(2, ""), "Section 2");
+  assert.equal(curriculum.getChapterFolderName(2, "Intro", true), "Section 02 - Intro");
 });
 
 test("maps video lectures to their chapters and preserves order", () => {
@@ -63,4 +65,127 @@ test("videos before the first chapter go to an Uncategorized folder", () => {
   const videos = curriculum.mapVideosToChapters(items);
   assert.equal(videos[0].chapterFolder, "Section 0 - Uncategorized");
   assert.equal(videos[1].chapterFolder, "Section 1 - First");
+});
+
+test("picks the right video stream quality with fallback", () => {
+  const streams = [
+    { label: "1080", file: "v1080", type: "video/mp4" },
+    { label: "720", file: "v720", type: "video/mp4" },
+    { label: "360", file: "v360", type: "video/mp4" },
+    { label: "Auto", file: "hls", type: "application/x-mpegURL" },
+  ];
+  assert.equal(curriculum.pickVideoStream(streams, "auto").file, "v1080");
+  assert.equal(curriculum.pickVideoStream(streams, "720").file, "v720");
+  assert.equal(curriculum.pickVideoStream(streams, "1440").file, "v1080");
+  assert.equal(curriculum.pickVideoStream([streams[1], streams[2]], "1080").file, "v720");
+  assert.equal(curriculum.pickVideoStream([streams[1], streams[2]], "360").file, "v360");
+});
+
+test("picks caption URL by locale with English fallback", () => {
+  const captions = [
+    { locale_id: "en_GB", url: "gb.vtt" },
+    { locale_id: "fr_FR", url: "fr.vtt" },
+  ];
+  assert.equal(curriculum.pickCaptionUrl(captions, "fr_FR"), "fr.vtt");
+  assert.equal(curriculum.pickCaptionUrl(captions, "en_US"), "gb.vtt");
+  assert.equal(curriculum.pickCaptionUrl(captions, "de_DE"), "");
+});
+
+test("extracts asset download URLs from supplementary resources", () => {
+  assert.equal(
+    curriculum.getAssetDownloadUrl({
+      download_urls: { File: [{ label: "download", file: "https://cdn/file.pdf" }] },
+    }),
+    "https://cdn/file.pdf"
+  );
+  assert.equal(curriculum.getAssetDownloadUrl({ download_urls: null }), "");
+});
+
+test("builds chapter-wise video, resource and caption queue paths", () => {
+  const videos = [
+    {
+      id: 101,
+      object_index: 8,
+      title: "AWS Cloud: Overview / Part 1?",
+      chapterIndex: 3,
+      chapterTitle: "Getting started: AWS",
+      Resources: [
+        {
+          id: 501,
+          title: "Slides PDF",
+          filename: "slides:part1?.pdf",
+          asset_type: "File",
+        },
+        {
+          id: 502,
+          title: "Website",
+          filename: "external",
+          asset_type: "ExternalLink",
+        },
+      ],
+      Captions: [
+        { id: 1, locale_id: "en_US", video_label: "English" },
+        { id: 2, locale_id: "fr_FR", video_label: "French" },
+      ],
+    },
+  ];
+  const context = {
+    courseId: 2196488,
+    courseTitle: "Ultimate AWS Course 2027",
+    instructorName: "Stephane Maarek",
+  };
+
+  const items = curriculum.buildQueueItems(videos, context, {
+    downloadRoot: "Udemy Download",
+    includeInstructor: true,
+    includeCourse: true,
+    zeroPadSections: false,
+    includeResources: true,
+    includeSubtitles: true,
+    subtitleLanguage: "en_US",
+  });
+
+  assert.equal(items.length, 3);
+  assert.equal(items[0].kind, "video");
+  assert.equal(items[0].key, "2196488:101:video");
+  assert.equal(
+    items[0].browserPath,
+    "Udemy Download/Stephane Maarek/Ultimate AWS Course 2027/Section 3 - Getting started - AWS/8 AWS Cloud Overview Part 1.mp4"
+  );
+
+  assert.equal(items[1].kind, "resource");
+  assert.equal(items[1].assetId, 501);
+  assert.equal(
+    items[1].dirPath,
+    "Stephane Maarek/Ultimate AWS Course 2027/Section 3 - Getting started - AWS/_resources/slidespart1.pdf"
+  );
+
+  assert.equal(items[2].kind, "caption");
+  assert.equal(items[2].locale, "en_US");
+  assert.equal(
+    items[2].dirPath,
+    "Stephane Maarek/Ultimate AWS Course 2027/Section 3 - Getting started - AWS/8 AWS Cloud Overview Part 1.en_US.vtt"
+  );
+
+  const flat = curriculum.buildQueueItems(
+    [{ id: 1, object_index: 1, title: "Only video", chapterTitle: "", Resources: [], Captions: [] }],
+    { courseId: 5, courseTitle: "Course", instructorName: "Teacher" },
+    { includeInstructor: false, includeCourse: false, includeResources: false, includeSubtitles: false }
+  );
+  assert.equal(flat.length, 1);
+  assert.equal(flat[0].dirPath, "1 Only video.mp4");
+  assert.equal(flat[0].browserPath, "Udemy Download/1 Only video.mp4");
+});
+
+test("normalizes settings defaults and bounds concurrency", () => {
+  const s = settingsModule.normalizeSettings({
+    domain: "https://Example.Udemy.com/path",
+    concurrency: 99,
+    quality: "4k",
+    downloadMode: "weird",
+  });
+  assert.equal(s.domain, "example.udemy.com");
+  assert.equal(s.concurrency, 3);
+  assert.equal(s.quality, "auto");
+  assert.equal(s.downloadMode, "browser");
 });
