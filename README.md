@@ -196,7 +196,7 @@ node --test tests/curriculum.test.js
 **Subrata Kumar Bhowmik** — Software Test Lead & Developer
 
 - Email: [sdotbhowmik@gmail.com](mailto:sdotbhowmik@gmail.com)
-- Website: [sdotbhowmik.github.io](https://sdotbhowmik.github.io/)
+- Website: [subrata.tech](https://subrata.tech/)
 - GitHub: [github.com/sdotbhowmik](https://github.com/sdotbhowmik)
 - Repository: [Ext.UdemyBusinessDownloader](https://github.com/sdotbhowmik/Ext.UdemyBusinessDownloader)
 - Report a bug: [Open an issue](https://github.com/sdotbhowmik/Ext.UdemyBusinessDownloader/issues)
