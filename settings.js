@@ -8,7 +8,7 @@
   var STORAGE_KEY = "settings";
 
   var DEFAULTS = {
-    domain: "samsungu.udemy.com",
+    domain: "",
     downloadMode: "browser", // "browser" (Downloads folder) or "directory" (File System Access API)
     downloadRoot: "Udemy Download",
     includeInstructor: true,
@@ -24,12 +24,11 @@
 
   function normalizeSettings(raw) {
     var s = Object.assign({}, DEFAULTS, raw || {});
-    s.domain = String(s.domain || DEFAULTS.domain)
+    s.domain = String(s.domain || "")
       .trim()
       .replace(/^https?:\/\//i, "")
       .replace(/\/.*$/, "")
       .toLowerCase();
-    if (!s.domain) s.domain = DEFAULTS.domain;
     s.downloadMode = s.downloadMode === "directory" ? "directory" : "browser";
     s.downloadRoot = String(s.downloadRoot || DEFAULTS.downloadRoot).trim() || DEFAULTS.downloadRoot;
     s.includeInstructor = Boolean(s.includeInstructor);

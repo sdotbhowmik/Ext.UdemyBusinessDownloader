@@ -189,6 +189,7 @@ test("normalizes settings defaults and bounds concurrency", () => {
   assert.equal(s.concurrency, 3);
   assert.equal(s.quality, "auto");
   assert.equal(s.downloadMode, "browser");
+  assert.equal(settingsModule.normalizeSettings({}).domain, "");
 });
 
 test("detects DRM-protected assets and filters encrypted streams", () => {

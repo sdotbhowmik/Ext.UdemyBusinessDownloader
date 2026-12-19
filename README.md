@@ -1,6 +1,6 @@
-﻿# Samsung Udemy Downloader
+﻿# Udemy Business Downloader
 
-A Chrome/Edge extension for downloading videos from **SamsungU Udemy Business** courses. Videos are saved into section folders with a persistent download queue, quality selection, custom folder support, resources, subtitles, download history and DRM detection.
+A Chrome/Edge extension for downloading videos from **Udemy Business** courses. Videos are saved into section folders with a persistent download queue, quality selection, custom folder support, resources, subtitles, download history and DRM detection.
 
 > Use this extension only for content you are authorized to download. You are responsible for following Udemy's terms and your organization's policies.
 
@@ -19,7 +19,7 @@ A Chrome/Edge extension for downloading videos from **SamsungU Udemy Business** 
 - **Logged-in user info:** sidebar shows the signed-in user's avatar/initials, name and email.
 - **Logout:** **Log out** button in the sidebar ends the Udemy session and returns to the login screen.
 - **DRM detection:** DRM/Widevine-protected lectures are marked with a **DRM** badge and skipped.
-- **Multi-subdomain support:** change the Udemy Business domain in Settings (default `samsungu.udemy.com`).
+- **Multi-subdomain support:** works with any Udemy Business subdomain; enter your organization's domain in Settings.
 - **Automatic retries:** lecture detail requests retry on temporary API errors.
 - **Completion notification:** optional browser notification when the queue finishes.
 - **About page:** extension version, license and developer contact information.
@@ -97,32 +97,33 @@ Notes:
 
 4. Click **Load unpacked** and select the project folder (the folder containing `manifest.json`).
 
-5. Pin the **Samsung Udemy Downloader** icon to your toolbar if needed.
+5. Pin the **Udemy Business Downloader** icon to your toolbar if needed.
 
 ---
 
 ## Usage
 
-1. Sign in to your Udemy Business site (default: <https://samsungu.udemy.com>) in the same browser.
-2. Click the **Samsung Udemy Downloader** icon to open the extension window.
-3. The sidebar footer will show your Udemy avatar/initials, name and email. Use **Log out** there anytime to sign out.
-4. On the **Courses** tab:
+1. Sign in to your organization's Udemy Business site in the same browser.
+2. Click the **Udemy Business Downloader** icon to open the extension window.
+3. First time only: open **Settings**, enter your Udemy Business domain (the subdomain from your browser address bar, e.g. `your-company.udemy.com`) and wait for it to save.
+4. The sidebar footer will show your Udemy avatar/initials, name and email. Use **Log out** there anytime to sign out.
+5. On the **Courses** tab:
    - Click **Refresh** to reload your course list if needed.
    - Find a course and click **Get Video List**.
    - Wait while the extension analyzes the course lectures.
-5. The course view lists videos grouped by section:
+6. The course view lists videos grouped by section:
    - **Download** / **Re-Download** on a row downloads one video.
    - Tick videos and click **Download Selected**.
    - Use the section checkbox or **Download Section** to queue an entire section.
    - Use **Download Missing Only** to queue videos not already marked as **Downloaded**.
    - Use the search box to filter videos or sections by title.
    - **Re-Analyze Videos** refreshes the lecture list.
-6. Open the **Downloads** tab to:
+7. Open the **Downloads** tab to:
    - See overall and per-file progress.
    - **Pause**, **Resume**, **Cancel** or **Retry Failed** items.
    - **Clear Finished** items or **Open Downloads Folder**.
-7. Open **Settings** to change download location, quality, concurrency, subtitles, resources or your Udemy Business domain.
-8. Open **About** to see extension version, license and developer contact links.
+8. Open **Settings** to change your Udemy Business domain, download location, quality, concurrency, subtitles or resources.
+9. Open **About** to see extension version, license and developer contact links.
 
 ### Important notes
 
@@ -139,7 +140,7 @@ Open the **Settings** tab inside the extension:
 
 | Setting | Description |
 |---|---|
-| Udemy Business domain | Your Udemy Business subdomain (default `samsungu.udemy.com`). |
+| Udemy Business domain | Your organization's Udemy Business subdomain (e.g. `your-company.udemy.com`). Required on first setup. |
 | Download location | Browser Downloads folder or a custom folder chosen with **Choose Folder...**. |
 | Folder name inside Downloads | Root folder name for browser-folder mode (default `Udemy Download`). |
 | Include instructor/course folder | Toggle those levels in the saved path. |
@@ -174,7 +175,7 @@ Some Udemy Business courses use **Widevine DRM** encryption. Those videos are en
 ## Updating from an older version
 
 1. Pull the latest code or download the latest files.
-2. Go to your extensions page and click **Reload** on **Samsung Udemy Downloader**.
+2. Go to your extensions page and click **Reload** on **Udemy Business Downloader**.
 3. Open the extension, review **Settings**, then click **Re-Analyze Videos** the next time you open a course.
 
 Already-downloaded old files are not moved automatically. New downloads use the section-folder structure.
@@ -185,6 +186,7 @@ Already-downloaded old files are not moved automatically. New downloads use the 
 
 | Problem | What to try |
 |---|---|
+| "Enter your organization's Udemy Business domain in Settings" | Open **Settings**, enter your Udemy Business subdomain and wait for it to save. |
 | "Please log in to Udemy Business" | Log in at your Udemy Business site, then click **I'm Logged In, Retry** or reopen the extension. |
 | Logged-in user info is missing | Click **Refresh** on the Courses tab or reopen the extension. |
 | Courses or videos are missing | Click **Refresh** on Courses, or **Re-Analyze Videos** inside a course. |

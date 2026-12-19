@@ -12,7 +12,8 @@
   }
 
   function getCookies(domain, force) {
-    var key = domain || "samsungu.udemy.com";
+    var key = domain || "";
+    if (!key) return Promise.resolve({});
     var cached = cookieCache[key];
     if (!force && cached && cached.expiresAt > Date.now()) {
       return Promise.resolve(cached.cookies);
@@ -77,7 +78,8 @@
   ApiError.prototype = Object.create(Error.prototype);
 
   async function apiGet(domain, path, params) {
-    var base = "https://" + (domain || "samsungu.udemy.com");
+    if (!domain) throw new ApiError("Udemy Business domain is not configured", 400);
+    var base = "https://" + domain;
     var qs = new URLSearchParams(params || {}).toString();
     var url = base + path + (qs ? "?" + qs : "");
     var headers = await buildHeaders(domain);
@@ -203,7 +205,8 @@
 
   async function getLogoutPath(domain) {
     try {
-      var base = "https://" + (domain || "samsungu.udemy.com");
+      if (!domain) return "";
+      var base = "https://" + domain;
       var headers = await buildHeaders(domain);
       var res = await fetch(base + "/api-2.0/contexts/me/?header=True", {
         method: "GET",

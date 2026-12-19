@@ -284,8 +284,12 @@
     $("login-view").classList.remove("hidden");
     $("courses-view").classList.add("hidden");
     $("videos-view").classList.add("hidden");
-    if (message) $("login-message").textContent = message;
-    else {
+    if (message) {
+      $("login-message").textContent = message;
+    } else if (!state.settings.domain) {
+      $("login-message").textContent =
+        "Enter your organization's Udemy Business domain in Settings to get started.";
+    } else {
       $("login-message").textContent =
         "Log in on " + state.settings.domain + " in this browser, then try again.";
     }
@@ -304,6 +308,12 @@
   }
 
   async function checkLoginAndLoad(forceRetry) {
+    if (!state.settings.domain) {
+      state.user = null;
+      renderUserCard();
+      showLoginView("Enter your organization's Udemy Business domain in Settings to get started.");
+      return;
+    }
     const loggedIn = await UdemyApi.isLoggedIn(state.settings.domain, Boolean(forceRetry));
     if (!loggedIn) {
       state.user = null;
@@ -1029,6 +1039,11 @@
     });
 
     $("login-btn").addEventListener("click", () => {
+      if (!state.settings.domain) {
+        setTab("settings");
+        toast("Enter your Udemy Business domain in Settings first.");
+        return;
+      }
       chrome.tabs.create({ url: "https://" + state.settings.domain + "/join/login-popup/" });
     });
     $("login-retry-btn").addEventListener("click", () => checkLoginAndLoad(true));

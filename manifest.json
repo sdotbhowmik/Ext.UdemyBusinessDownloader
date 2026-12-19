@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Samsung Udemy Downloader",
-  "description": "Downloader for SamsungU Udemy Business courses with a persistent queue.",
-  "version": "2.2.1",
+  "name": "Udemy Business Downloader",
+  "description": "Download Udemy Business course videos, resources and subtitles in section folders with a persistent queue.",
+  "version": "3.0.0",
   "minimum_chrome_version": "109",
 
   "action": {

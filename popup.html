@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Samsung Udemy Downloader</title>
+    <title>Udemy Business Downloader</title>
     <link rel="stylesheet" href="css/popup.css" />
   </head>
   <body>
     <div class="app">
       <aside class="sidebar">
         <div class="brand">
-          <img src="icon128.png" alt="Samsung Udemy Downloader" />
+          <img src="icon128.png" alt="Udemy Business Downloader" />
           <div>
-            <strong>Samsung Udemy Downloader</strong>
+            <strong>Udemy Business Downloader</strong>
             <span id="version" class="muted small"></span>
           </div>
         </div>
@@ -38,7 +38,7 @@
             </div>
             <button id="logout-btn" class="btn ghost small logout-btn" type="button">Log out</button>
           </div>
-          <p class="muted small">Downloader for SamsungU Udemy Business.</p>
+          <p class="muted small">Downloader for Udemy Business courses.</p>
         </div>
       </aside>
 
@@ -47,7 +47,7 @@
           <div id="login-view" class="empty-state hidden">
             <h1>Please log in to Udemy Business</h1>
             <p id="login-message" class="muted">
-              Log in on your SamsungU Udemy Business site in this browser, then try again.
+              Log in on your Udemy Business site in this browser, then try again.
             </p>
             <div class="row gap">
               <button id="login-btn" class="btn primary">Open Udemy Business Login</button>
@@ -144,7 +144,8 @@
 
               <label class="field">
                 <span>Udemy Business domain</span>
-                <input id="setting-domain" type="text" placeholder="samsungu.udemy.com" />
+                <input id="setting-domain" type="text" placeholder="your-company.udemy.com" autocomplete="off" />
+                <small class="muted">Your organization's Udemy Business subdomain from the browser address bar.</small>
               </label>
 
               <div class="radio-group">
@@ -287,7 +288,7 @@
           <header class="view-header">
             <div>
               <h1>About</h1>
-              <p class="muted">Samsung Udemy Downloader <span id="about-version"></span></p>
+              <p class="muted">Udemy Business Downloader <span id="about-version"></span></p>
             </div>
           </header>
 
@@ -334,7 +335,7 @@
             <div class="card about-info">
               <h2>Extension Info</h2>
               <ul class="contact-list">
-                <li><span class="contact-label">Version</span><span id="about-version-2">2.2.1</span></li>
+                <li><span class="contact-label">Version</span><span id="about-version-2">3.0.0</span></li>
                 <li><span class="contact-label">License</span><span>MIT</span></li>
                 <li><span class="contact-label">Purpose</span><span>Udemy Business course downloader</span></li>
               </ul>

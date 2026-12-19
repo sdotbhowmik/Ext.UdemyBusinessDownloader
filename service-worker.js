@@ -68,7 +68,7 @@ function notifyComplete(queue) {
   chrome.notifications.create("udemy-downloader-complete", {
     type: "basic",
     iconUrl: "icon128.png",
-    title: "Samsung Udemy Downloader",
+    title: "Udemy Business Downloader",
     message: message,
     priority: 1,
   }, () => void chrome.runtime.lastError);
