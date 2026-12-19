@@ -155,7 +155,7 @@
       "fields[quiz]": "title,object_index,is_published,sort_order,type",
       "fields[practice]": "title,object_index,is_published,sort_order",
       "fields[chapter]": "title,object_index,is_published,sort_order",
-      "fields[asset]": "title,filename,asset_type,status,time_estimation,is_external",
+      "fields[asset]": "title,filename,asset_type,status,time_estimation,is_external,course_is_drmed,media_license_token",
       "caching_intent": "True",
     };
     return withRetry(function () {
@@ -170,10 +170,53 @@
         "/api-2.0/users/me/subscribed-courses/" + encodeURIComponent(courseId) + "/lectures/" + encodeURIComponent(lectureId),
         {
           "fields[lecture]": "asset,description,download_url,is_free,last_watched_second,supplementary_assets",
-          "fields[asset]": "asset_type,length,stream_urls,captions,thumbnail_sprite,slides,slide_urls,download_urls,image_125_H,title,filename,status,time_estimation,is_external",
+          "fields[asset]": "asset_type,length,stream_urls,captions,thumbnail_sprite,slides,slide_urls,download_urls,image_125_H,title,filename,status,time_estimation,is_external,course_is_drmed,media_license_token",
         }
       );
     });
+  }
+
+  async function getCurrentUser(domain) {
+    var data = await withRetry(function () {
+      return apiGet(domain, "/api-2.0/users/me/", {
+        "fields[user]": "@min,title,image_100x100,image_200x200,initials,email,locale,language,country",
+      });
+    });
+    return {
+      id: data.id || null,
+      name: data.display_name || data.title || data.name || "Udemy User",
+      email: data.email || "",
+      initials: data.initials || "",
+      image: data.image_100x100 || data.image_200x200 || "",
+    };
+  }
+
+  function extractLogoutPath(responseText) {
+    var normalized = String(responseText || "")
+      .replace(/\\\//g, "/")
+      .replace(/&amp;/g, "&")
+      .replace(/\\u0026/gi, "&")
+      .replace(/\\u002F/gi, "/");
+    var match = normalized.match(/\/user\/logout\/\?[^"'\s\\]+/);
+    return match ? match[0] : "";
+  }
+
+  async function getLogoutPath(domain) {
+    try {
+      var base = "https://" + (domain || "samsungu.udemy.com");
+      var headers = await buildHeaders(domain);
+      var res = await fetch(base + "/api-2.0/contexts/me/?header=True", {
+        method: "GET",
+        headers: headers,
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!res.ok) return "";
+      var text = await res.text();
+      return extractLogoutPath(text);
+    } catch (e) {
+      return "";
+    }
   }
 
   return {
@@ -184,6 +227,9 @@
     getCourses: getCourses,
     getCurriculum: getCurriculum,
     getLectureDetails: getLectureDetails,
+    getCurrentUser: getCurrentUser,
+    extractLogoutPath: extractLogoutPath,
+    getLogoutPath: getLogoutPath,
     withRetry: withRetry,
   };
 });

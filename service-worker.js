@@ -112,6 +112,11 @@ async function resolveItemUrl(item, settings) {
   if (!details) throw new Error("No lecture details returned");
 
   if (item.kind === "video") {
+    if (UdemyCurriculum.detectDrm(details.asset)) {
+      const drmErr = new Error("DRM-protected video cannot be downloaded");
+      drmErr.skip = true;
+      throw drmErr;
+    }
     const streams = details.asset && details.asset.stream_urls && details.asset.stream_urls.Video;
     const stream = UdemyCurriculum.pickVideoStream(streams, settings.quality);
     if (!stream || !stream.file) throw new Error("No downloadable MP4 stream found");

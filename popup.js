@@ -20,6 +20,7 @@
     queueRenderSignature: "",
     queueRowEls: new Map(),
     currentTab: "courses",
+    user: null,
   };
 
   let toastTimer = null;
@@ -188,6 +189,97 @@
   // Login + courses
   // ---------------------------------------------------------------------------
 
+  function renderUserCard() {
+    const card = $("user-card");
+    const user = state.user;
+    if (!user) {
+      card.classList.add("hidden");
+      return;
+    }
+    card.classList.remove("hidden");
+    $("user-name").textContent = user.name || "Udemy User";
+    $("user-email").textContent = user.email || "";
+
+    const avatar = $("user-avatar");
+    avatar.innerHTML = "";
+    const fallback =
+      user.initials ||
+      String(user.name || "U")
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0].toUpperCase())
+        .join("") ||
+      "U";
+    avatar.textContent = fallback;
+    if (user.image) {
+      const img = document.createElement("img");
+      img.src = user.image;
+      img.alt = "";
+      img.referrerPolicy = "no-referrer";
+      img.onerror = () => {
+        avatar.textContent = fallback;
+      };
+      avatar.appendChild(img);
+    }
+  }
+
+  async function loadCurrentUser() {
+    try {
+      const user = await UdemyApi.getCurrentUser(state.settings.domain);
+      state.user = user;
+    } catch (err) {
+      state.user = null;
+    }
+    renderUserCard();
+  }
+
+  function clearDomainCookies(domain) {
+    return new Promise((resolve) => {
+      chrome.cookies.getAll({ url: "https://" + domain + "/" }, async (cookies) => {
+        for (const cookie of cookies || []) {
+          const scheme = cookie.secure ? "https" : "http";
+          const host = String(cookie.domain || domain).replace(/^\./, "");
+          const url = scheme + "://" + host + (cookie.path || "/");
+          await new Promise((done) => {
+            chrome.cookies.remove({ url: url, name: cookie.name }, () => done());
+          });
+        }
+        resolve();
+      });
+    });
+  }
+
+  async function logout() {
+    const domain = state.settings.domain;
+    const activeWarning =
+      state.queue && state.queue.active
+        ? " Downloads are still running — logging out may cause queued downloads to fail."
+        : "";
+    if (!confirm("Log out of " + domain + "?" + activeWarning)) return;
+
+    try {
+      const logoutPath = await UdemyApi.getLogoutPath(domain);
+      if (logoutPath) {
+        chrome.tabs.create({ url: "https://" + domain + logoutPath });
+      } else {
+        await clearDomainCookies(domain);
+        toast("Logged out locally. If Udemy still shows you signed in, use Udemy's Log out menu.");
+      }
+      state.user = null;
+      renderUserCard();
+      state.courses = [];
+      state.currentCourse = null;
+      state.videos = [];
+      state.sectionGroups = [];
+      state.selected.clear();
+      await chrome.storage.local.remove(COURSES_CACHE_KEY);
+      showLoginView("You have been logged out. Log in again to continue.");
+    } catch (err) {
+      toast("Could not log out: " + (err && err.message ? err.message : String(err)));
+    }
+  }
+
   function showLoginView(message) {
     $("login-view").classList.remove("hidden");
     $("courses-view").classList.add("hidden");
@@ -214,10 +306,13 @@
   async function checkLoginAndLoad(forceRetry) {
     const loggedIn = await UdemyApi.isLoggedIn(state.settings.domain, Boolean(forceRetry));
     if (!loggedIn) {
+      state.user = null;
+      renderUserCard();
       showLoginView();
       return;
     }
     showCoursesView();
+    loadCurrentUser();
     await loadCourses(Boolean(forceRetry));
   }
 
@@ -386,18 +481,18 @@
           const v = videos[idx];
           try {
             const details = await UdemyApi.getLectureDetails(state.settings.domain, course.id, v.id);
-            const streams =
-              details.asset &&
-              details.asset.stream_urls &&
-              details.asset.stream_urls.Video;
-            const stream = UdemyCurriculum.pickVideoStream(streams, state.settings.quality);
+            const asset = details.asset || {};
+            const drm = UdemyCurriculum.detectDrm(asset);
+            const streams = asset.stream_urls && asset.stream_urls.Video;
+            const stream = drm ? null : UdemyCurriculum.pickVideoStream(streams, state.settings.quality);
             v.VideoTitle = v.object_index + ". " + v.title;
             v.VideoThumbnail =
-              details.asset && details.asset.thumbnail_sprite
-                ? details.asset.thumbnail_sprite.img_url
+              asset.thumbnail_sprite
+                ? asset.thumbnail_sprite.img_url
                 : "";
             v.VideoQuality = stream ? stream.label : "";
             v.StreamUrl = stream && stream.file ? stream.file : "";
+            v.Drm = drm;
             v.Resources = (details.supplementary_assets || [])
               .filter(
                 (r) =>
@@ -418,8 +513,12 @@
               video_label: c.video_label || c.locale_id,
               title: c.title || "",
             }));
-            v.Error = !stream || !stream.file;
-            v.ErrorMessage = v.Error ? "No downloadable stream found" : "";
+            v.Error = Boolean(drm || !stream || !stream.file);
+            v.ErrorMessage = drm
+              ? "DRM-protected video cannot be downloaded"
+              : v.Error
+                ? "No downloadable stream found"
+                : "";
             if (v.Error) failed += 1;
           } catch (err) {
             v.Error = true;
@@ -445,13 +544,19 @@
       state.videos = videos;
       state.analyzing = false;
       $("reanalyze-videos-btn").disabled = false;
-      const failedCount = videos.filter((v) => v.Error).length;
+      const drmCount = videos.filter((v) => v.Drm).length;
+      const failedCount = videos.filter((v) => v.Error && !v.Drm).length;
+      const statusMessages = [];
       if (failedCount) {
-        showStatus(
-          statusEl,
-          failedCount + " video(s) could not be loaded completely. You can still download the rest, or click Re-Analyze Videos.",
-          true
+        statusMessages.push(
+          failedCount + " video(s) could not be loaded completely. You can still download the rest, or click Re-Analyze Videos."
         );
+      }
+      if (drmCount) {
+        statusMessages.push(drmCount + " DRM-protected video(s) cannot be downloaded.");
+      }
+      if (statusMessages.length) {
+        showStatus(statusEl, statusMessages.join(" "), failedCount > 0);
       } else {
         hideStatus(statusEl);
       }
@@ -563,6 +668,7 @@
         check.dataset.videoId = String(video.id);
         check.disabled = Boolean(video.Error);
         check.checked = state.selected.has(String(video.id));
+        if (video.Error && video.ErrorMessage) check.title = video.ErrorMessage;
         row.appendChild(check);
 
         const title = document.createElement("span");
@@ -575,7 +681,13 @@
         const meta = document.createElement("div");
         meta.className = "video-meta";
 
-        if (video.Error) {
+        if (video.Drm) {
+          const drmTag = document.createElement("span");
+          drmTag.className = "tag warning";
+          drmTag.textContent = "DRM";
+          drmTag.title = video.ErrorMessage || "DRM-protected video cannot be downloaded";
+          meta.appendChild(drmTag);
+        } else if (video.Error) {
           const errTag = document.createElement("span");
           errTag.className = "tag error";
           errTag.textContent = "ERROR";
@@ -606,6 +718,7 @@
         dlBtn.className = "btn secondary small row-download-btn";
         dlBtn.dataset.videoId = String(video.id);
         dlBtn.disabled = Boolean(video.Error);
+        if (video.Error && video.ErrorMessage) dlBtn.title = video.ErrorMessage;
         dlBtn.textContent = downloaded ? "Re-Download" : "Download";
         meta.appendChild(dlBtn);
 
@@ -920,6 +1033,7 @@
     });
     $("login-retry-btn").addEventListener("click", () => checkLoginAndLoad(true));
     $("refresh-courses-btn").addEventListener("click", () => checkLoginAndLoad(true));
+    $("logout-btn").addEventListener("click", logout);
 
     $("courses-list").addEventListener("click", (event) => {
       const btn = event.target.closest(".view-course-btn");

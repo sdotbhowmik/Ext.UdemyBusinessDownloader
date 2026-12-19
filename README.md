@@ -18,6 +18,8 @@ A Chrome/Edge extension that downloads videos from **SamsungU Udemy Business** c
 - **Download history:** downloaded badges + **Download Missing Only** button.
 - **Resources and subtitles:** optionally download attached PDFs/resources and `.vtt` subtitles.
 - **Multi-subdomain support:** change the Udemy Business domain in Settings (default `samsungu.udemy.com`).
+- **Logged-in user info & logout:** shows the signed-in user's name, email and avatar in the sidebar, with a **Log out** button.
+- **DRM protection notice:** DRM/Widevine-protected lectures are detected and clearly marked as **DRM** (they cannot be downloaded).
 - **Automatic retries:** lecture detail requests retry on temporary API errors.
 - **Completion notification:** optional browser notification when the queue finishes.
 
@@ -133,6 +135,16 @@ Settings save automatically.
 
 ---
 
+## DRM-protected courses
+
+Some Udemy Business courses are delivered with **Widevine DRM** encryption. Those videos are encrypted streams that require a licensed player/decryption key, and this extension does not bypass DRM protection.
+
+- DRM-protected lectures are detected automatically during course analysis.
+- They show a **DRM** badge in the video list and are disabled/skipped instead of appearing as a generic download error.
+- Only courses/videos that expose standard downloadable MP4 streams can be downloaded.
+
+---
+
 ## Updating from v1.x
 
 1. Pull the latest code or download the latest files.
@@ -153,6 +165,7 @@ Already-downloaded old files are not moved automatically. New downloads use the 
 | Queue item failed | Use **Retry Failed** in the Downloads tab. Check the login session if all items fail. |
 | Directory permission denied | Choose the folder again in **Settings â†’ Choose Folder...**. |
 | Download is stuck at 0% | Check your internet connection, disk space, or pause/resume the queue. |
+| A video shows a **DRM** badge | Udemy encrypts that lecture with Widevine DRM. This extension only downloads unprotected MP4 streams and does not bypass DRM. |
 | Old extension UI still appears | Reload the extension from `chrome://extensions` (or `edge://extensions`). |
 
 ---

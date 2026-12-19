@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const curriculum = require("../curriculum.js");
 const settingsModule = require("../settings.js");
+const apiModule = require("../api.js");
 
 test("sanitizes chapter folder names for Windows", () => {
   assert.equal(
@@ -188,4 +189,68 @@ test("normalizes settings defaults and bounds concurrency", () => {
   assert.equal(s.concurrency, 3);
   assert.equal(s.quality, "auto");
   assert.equal(s.downloadMode, "browser");
+});
+
+test("detects DRM-protected assets and filters encrypted streams", () => {
+  assert.equal(
+    curriculum.detectDrm({ media_license_token: "abc", stream_urls: { Video: [] } }),
+    true
+  );
+  assert.equal(
+    curriculum.detectDrm({
+      media_license_token: null,
+      course_is_drmed: false,
+      stream_urls: {
+        Video: [
+          { label: "1080", file: "https://mp4-c.udemycdn.com/encrypted-files/video.mp4", type: "video/mp4" },
+        ],
+      },
+    }),
+    true
+  );
+  assert.equal(
+    curriculum.detectDrm({
+      media_license_token: null,
+      course_is_drmed: true,
+      stream_urls: {
+        Video: [
+          { label: "1080", file: "https://mp4-c.udemycdn.com/mp4/video.mp4", type: "video/mp4" },
+        ],
+      },
+    }),
+    false
+  );
+  assert.equal(
+    curriculum.detectDrm({
+      media_license_token: null,
+      course_is_drmed: false,
+      stream_urls: {
+        Video: [
+          { label: "1080", file: "https://mp4-c.udemycdn.com/encrypted-files/a.mp4", type: "video/mp4" },
+          { label: "720", file: "https://mp4-c.udemycdn.com/mp4/b.mp4", type: "video/mp4" },
+        ],
+      },
+    }),
+    false
+  );
+  assert.equal(
+    curriculum.pickVideoStream(
+      [{ label: "1080", file: "https://mp4-c.udemycdn.com/encrypted-files/a.mp4", type: "video/mp4" }],
+      "auto"
+    ),
+    null
+  );
+});
+
+test("extracts the logout path from the Udemy contexts response", () => {
+  const sample = JSON.stringify({
+    header: '<a href="/user/logout/?h=abc%40def%2Fghi">Log out</a>',
+  });
+  assert.equal(
+    apiModule.extractLogoutPath(sample),
+    "/user/logout/?h=abc%40def%2Fghi"
+  );
+  const escaped = '{"header":"<a href=\\"\\/user\\/logout\\/?h=xyz123\\">Log out<\\/a>"}';
+  assert.equal(apiModule.extractLogoutPath(escaped), "/user/logout/?h=xyz123");
+  assert.equal(apiModule.extractLogoutPath("{}"), "");
 });

@@ -28,6 +28,16 @@
         </nav>
 
         <div class="sidebar-footer">
+          <div id="user-card" class="user-card hidden">
+            <div class="user-row">
+              <div id="user-avatar" class="user-avatar">U</div>
+              <div class="user-meta">
+                <strong id="user-name"></strong>
+                <span id="user-email"></span>
+              </div>
+            </div>
+            <button id="logout-btn" class="btn ghost small logout-btn" type="button">Log out</button>
+          </div>
           <p class="muted small">Chapter-wise downloader for SamsungU Udemy Business.</p>
         </div>
       </aside>
@@ -258,6 +268,13 @@
               If a download says permission is denied, choose the folder again in Settings.
             </p>
 
+            <h2>Why are some videos marked DRM?</h2>
+            <p>
+              Some Udemy courses use Widevine DRM encryption. DRM-protected videos cannot be downloaded
+              by this extension; only videos with direct downloadable MP4 streams are supported. Those
+              lectures are marked with a <strong>DRM</strong> badge and skipped.
+            </p>
+
             <h2>Keep the popup open while analyzing</h2>
             <p>
               Analysis of the course video list runs in this window. Background queue downloads continue
@@ -317,7 +334,7 @@
             <div class="card about-info">
               <h2>Extension Info</h2>
               <ul class="contact-list">
-                <li><span class="contact-label">Version</span><span id="about-version-2">2.1.0</span></li>
+                <li><span class="contact-label">Version</span><span id="about-version-2">2.2.0</span></li>
                 <li><span class="contact-label">License</span><span>MIT</span></li>
                 <li><span class="contact-label">Purpose</span><span>Chapter-wise Udemy Business course downloader</span></li>
               </ul>

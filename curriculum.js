@@ -123,16 +123,37 @@
     return "";
   }
 
+  function isEncryptedStreamUrl(url) {
+    return /\/encrypted-files\//i.test(String(url || ""));
+  }
+
+  function detectDrm(asset) {
+    if (!asset) return false;
+    if (asset.media_license_token) return true;
+    var videoStreams = (asset.stream_urls && asset.stream_urls.Video) || [];
+    var urls = videoStreams
+      .filter(function (s) { return s && s.file; })
+      .map(function (s) { return s.file; });
+    if (urls.length && urls.every(isEncryptedStreamUrl)) return true;
+    if (asset.course_is_drmed && !urls.some(function (u) { return !isEncryptedStreamUrl(u); })) {
+      return true;
+    }
+    return false;
+  }
+
   function pickVideoStream(streams, preferredQuality) {
     var list = Array.isArray(streams) ? streams : [];
     var mp4 = list.filter(function (s) {
       if (!s || !s.file) return false;
+      if (isEncryptedStreamUrl(s.file)) return false;
       if (s.type && /mpegurl/i.test(String(s.type))) return false;
       return /^\d+$/.test(String(s.label || ""));
     });
     if (!mp4.length) {
       // Fallback for unusual courses that only expose a single stream.
-      return list.find(function (s) { return s && s.file; }) || null;
+      return list.find(function (s) {
+        return s && s.file && !isEncryptedStreamUrl(s.file);
+      }) || null;
     }
     mp4.sort(function (a, b) {
       return Number(b.label) - Number(a.label);
@@ -320,6 +341,8 @@
     getChapterFolderName: getChapterFolderName,
     mapVideosToChapters: mapVideosToChapters,
     getAssetDownloadUrl: getAssetDownloadUrl,
+    isEncryptedStreamUrl: isEncryptedStreamUrl,
+    detectDrm: detectDrm,
     pickVideoStream: pickVideoStream,
     pickCaptionUrl: pickCaptionUrl,
     buildQueueItems: buildQueueItems,
